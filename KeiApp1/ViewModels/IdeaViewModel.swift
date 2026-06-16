@@ -113,6 +113,7 @@ class IdeaViewModel: ObservableObject {
     
     //追加
     func addIdea(title: String, content: String, tag: String) {
+        print("保存先userId =", userId)
         let docRef = db.collection("users")
             .document(userId)
             .collection("ideas")
@@ -214,6 +215,7 @@ class IdeaViewModel: ObservableObject {
     
     //Firebase(サンプルデータ,ロード)
     func fetchIdeas() {
+        print("userId =", userId)
         db.collection("users")
             .document(userId)
             .collection("ideas")
