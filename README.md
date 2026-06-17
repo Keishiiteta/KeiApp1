@@ -14,9 +14,9 @@
 ## スクリーンショット
 
 <p>
-  <img src="KeiApp1/images/list.jpg" width="250">
-  <img src="KeiApp1/images/filter.jpg" width="250">
-  <img src="KeiApp1/images/add.jpg" width="250>
+  <img src="KeiApp1/images/list.jpg" width="200">
+  <img src="KeiApp1/images/filter.jpg" width="200">
+  <img src="KeiApp1/images/add.jpg" width="200>
 </p>
 
 ## 機能一覧
