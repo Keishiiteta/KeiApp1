@@ -13,14 +13,11 @@
 
 ## スクリーンショット
 
-### ネタ一覧画面
-![ネタ一覧画面](KeiApp1/images/list.jpg)
-
-### タグフィルター機能
-![フィルター機能](KeiApp1/images/filter.jpg)
-
-### ネタ追加画面
-![ネタ追加画面](KeiApp1/images/add.jpg)
+<p>
+  <img src="KeiApp1/images/list.jpg" width="250">
+  <img src="KeiApp1/images/filter.jpg" width="250">
+  <img src="KeiApp1/images/add.jpg" width="250>
+</p>
 
 ## 機能一覧
 - ネタの追加
