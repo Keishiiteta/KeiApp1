@@ -14,13 +14,13 @@
 ## スクリーンショット
 
 ### ネタ一覧画面
-![ネタ一覧画面](images/list.jpg)
+![ネタ一覧画面](KeiApp1/images/list.jpg)
 
 ### タグフィルター機能
-![フィルター機能](images/filter.jpg)
+![フィルター機能](KeiApp1/images/filter.jpg)
 
 ### ネタ追加画面
-![ネタ追加画面](images/add.jpg)
+![ネタ追加画面](KeiApp1/images/add.jpg)
 
 ## 機能一覧
 - ネタの追加
