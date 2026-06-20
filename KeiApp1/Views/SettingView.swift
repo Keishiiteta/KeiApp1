@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct SettingView: View {
+    @EnvironmentObject var authViewModel: AuthViewModel
     @ObservedObject var viewModel: IdeaViewModel
+    @State private var showLogoutAlert = false
     
     var body: some View {
         NavigationView {
@@ -26,6 +28,21 @@ struct SettingView: View {
                 }
                 .font(.title3)
                 .padding()
+                
+                Button("ログアウト") {
+                    showLogoutAlert = true
+                }
+                .foregroundColor(.red)
+                .alert("ログアウト", isPresented: $showLogoutAlert) {
+                    Button("キャンセル", role: .cancel) {}
+                    
+                    Button("ログアウト", role: .destructive) {
+                        authViewModel.signOut()
+                    }
+                } message: {
+                    Text("ログアウトしますか?")
+                }
+                
                 Spacer()
             }
             .padding()

@@ -12,21 +12,30 @@ import FirebaseAuth
 @main
 struct KeiApp1App: App {
     
+    @StateObject private var authViewModel = AuthViewModel()
+    
     init() {
         FirebaseApp.configure()
         
-        Auth.auth().signInAnonymously { result, error in
-            if let error = error {
-                print("ログイン失敗: \(error)")
-            } else {
-                print("匿名ログイン成功")
-            }
-        }
+//        Auth.auth().signInAnonymously { result, error in
+//            if let error = error {
+//                print("ログイン失敗: \(error)")
+//            } else {
+//                print("匿名ログイン成功")
+//            }
+//        }
     }
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if authViewModel.isLoggedIn {
+                    ContentView()
+                } else {
+                    LoginView()
+                }
+            }
+            .environmentObject(authViewModel)
         }
     }
 }

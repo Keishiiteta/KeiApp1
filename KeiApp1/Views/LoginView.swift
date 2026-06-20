@@ -6,13 +6,112 @@
 //
 
 import SwiftUI
+import FirebaseAuth
+
 
 struct LoginView: View {
+    
+    @FocusState private var isTextFieldFocused: Bool
+    @EnvironmentObject var authViewModel: AuthViewModel
+    @State private var email = ""
+    @State private var password = ""
+    @State private var showPassword = false
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        NavigationView {
+            VStack(spacing: 20) {
+                Text("ネタ帳アプリ")
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                Text("ログインまたは新規登録")
+                    .font(.title2)
+                
+                VStack(alignment: .leading) {
+                    Text("メールアドレス")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    
+                    TextField("", text: $email)
+                        .textFieldStyle(.roundedBorder)
+                        .focused($isTextFieldFocused)
+                }
+                
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("パスワード")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                    
+                    HStack {
+                        
+                        if showPassword {
+                            TextField("", text: $password)
+                                .focused($isTextFieldFocused)
+                        } else {
+                            SecureField("", text: $password)
+                                .focused($isTextFieldFocused)
+                        }
+                        
+                        Button {
+                            showPassword.toggle()
+                        } label: {
+                            Image(systemName: showPassword ? "eye" : "eye.slash")
+                        }
+                    }
+                    .padding()
+                    .overlay(RoundedRectangle(cornerRadius: 8)
+                        .stroke(Color.gray.opacity(0.3))
+                    )
+                    
+                    Text("英数字8文字以上を推奨")
+                        .font(.caption2)
+                        .foregroundColor(.gray)
+                }
+                
+                Button("ログイン") {
+                    isTextFieldFocused = false
+                    
+                    authViewModel.signIn(
+                        email: email,
+                        password: password
+                    )
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.blue)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+                
+                Button("新規登録") {
+                    isTextFieldFocused = false
+                    
+                    authViewModel.signUp(
+                        email: email,
+                        password: password
+                    )
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(Color.green)
+                .foregroundColor(.white)
+                .cornerRadius(10)
+                
+                Spacer()
+            }
+            .padding()
+            
+            .alert("ログインエラー", isPresented: $authViewModel.showError) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(authViewModel.errorMessage)
+            }
+        }
+        .onTapGesture {
+            isTextFieldFocused = false
+        }
     }
 }
 
 #Preview {
     LoginView()
+        .environmentObject(AuthViewModel())
 }
