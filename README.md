@@ -1,5 +1,3 @@
-# KeiApp1
-
 # ネタ帳アプリ
 
 ## 開発目的
@@ -14,13 +12,22 @@
 ## スクリーンショット
 
 <h3>ネタ一覧画面</h3>
-<img src="KeiApp1/images/list.jpg" width="200">
+<img src="KeiApp1/images/list.jpg" width="250">
 
 <h3>タグフィルター機能</h3>
-<img src="KeiApp1/images/filter.jpg" width="200">
+<img src="KeiApp1/images/filter.jpg" width="250">
 
 <h3>ネタ追加画面</h3>
-<img src="KeiApp1/images/filter.jpg" width="200">
+<img src="KeiApp1/images/add.jpg" width="250">
+
+<h3>ログイン画面</h3>
+<img src="KeiApp1/images/login_screen.jpg" width="250">
+
+<h3>ログアウトアラート画面</h3>
+<img src="KeiApp1/images/logout_alert.jpg" width="250">
+
+<h3>ログインエラーアラート画面</h3>
+<img src="KeiApp1/images/login_error_alert.jpg" width="250">
 
 ## 機能一覧
 - ネタの追加
@@ -31,11 +38,15 @@
 - 星評価機能
 - 星評価による並び替え機能
 - 合計ネタ数の表示
+- メールアドレスによる新規登録・ログイン機能
+- ログアウト機能
+- ログイン・ログアウト状態の管理
+- ログインエラー時のアラート表示
 
 ## 使用技術
 - Swift
 - SwiftUI
-- Firebase Authentication(匿名認証)
+- Firebase Authentication(匿名認証・メールアドレスログイン)
 - Cloud Firestore
 
 ## 開発環境・ツール
@@ -45,18 +56,31 @@
 
 ## 工夫した点
 一覧画面からネタを確認しやすいように、タグ機能をつけてフィルタリング機能を実装した。
+
 また、お気に入り登録や星評価を一覧画面から直接操作できるようにし、少ない操作で管理できるように工夫した。
+
 さらに、初めて利用するユーザーでも使い方をイメージしやすいように、初回起動時にはサンプルのネタを表示する機能を実装した。
+
+ログイン画面ではFirebase Authenticationを用いてメールアドレスログイン機能を実装した。
+
+また、入力のしやすさを意識し、TextField以外をタップした際にキーボードが自動で閉じるように実装した。(@FocusStateを利用)
+
+ログインエラーやログアウト時の処理については、Alertを用いてユーザーに分かりやすく表示するようにし、UXの向上を意識した。
 
 ## 苦労した点
 SwiftUIの状態管理の理解に苦労した。
+
 ネタの追加画面で追加したデータを、一覧画面に表示させる方法がわからず、調べながら実装した。
+
 開発を通して、複数の画面間でデータを共有する仕組みについて理解を深めることができた。
 
 ## 学んだこと
 - SwiftUIによる画面設計
 - @State,@ObservedObjectを利用した状態管理
-- Firebase Authenticationを利用した匿名認証
+- Firebase Authenticationを利用した匿名認証とメールアドレス・パスワードによる認証の実装
+- 新規登録・ログイン・ログアウト機能の理解
+- SwiftUIにおけるAlert表示によるエラーハンドリング
+- @FocusStateを利用したキーボード制御
 - Cloud Firestoreを利用したデータ保存
 - GitHubを利用したソースコード管理
 
@@ -67,6 +91,6 @@ SwiftUIの状態管理の理解に苦労した。
 - 入力内容を破棄して前の画面に戻るキャンセル機能の追加
 - 入力途中の内容を保持する一時保存機能の追加
 - UI/UXの改善による操作性の向上
-- Firebase Authenticationを利用したメールアドレスログイン機能の追加
+- ~~Firebase Authenticationを利用したメールアドレスログイン機能の追加~~
 - GitおよびGitHubを利用したバージョン管理の習得
 - アプリの特徴が伝わるアプリアイコンの作成・設定
