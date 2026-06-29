@@ -95,23 +95,16 @@ struct IdeaListView: View {
                                 Spacer()
                                 
                                 VStack {
-                                    Button(action: {
-                                        withAnimation {
-                                            idea.isFavorite.toggle()
-                                            viewModel.updateIdea(idea)
-                                        }
-                                    }){
                                         Image(systemName: idea.isFavorite ? "heart.fill" : "heart")
                                             .foregroundColor(idea.isFavorite ? .red : .gray)
-                                    }
-                                    .buttonStyle(.plain)
                                     
-                                    RatingView(
-                                        rating: $idea.rating,
-                                        onUpdate: {
-                                            viewModel.updateIdea(idea)
+                                    HStack(spacing: 2) {
+                                        ForEach(1...5, id: \.self) { index in
+                                            Image(systemName: index <= idea.rating ? "star.fill" : "star")
+                                                .foregroundColor(.yellow)
+                                                .font(.caption)
                                         }
-                                    )
+                                    }
                                 }
                             }
                         }

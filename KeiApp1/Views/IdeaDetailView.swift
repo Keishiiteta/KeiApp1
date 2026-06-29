@@ -57,13 +57,15 @@ struct IdeaDetailView: View {
                     .font(.caption)
                     .foregroundColor(.gray)
                 
-                Text(idea.content)
-                    .padding()
-                    .frame(maxWidth: .infinity, minHeight: 200, alignment: .topLeading)
-                    .font(.body)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(10)
-                    .shadow(radius: 1)
+                ScrollView {
+                    Text(idea.content)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                        .padding()
+                }
+                .frame(height: 250)
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+                .shadow(radius: 1)
             }
             
             //タグ
