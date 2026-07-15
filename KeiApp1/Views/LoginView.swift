@@ -67,33 +67,41 @@ struct LoginView: View {
                         .foregroundColor(.gray)
                 }
                 
-                Button("ログイン") {
+                Button {
                     isTextFieldFocused = false
                     
                     authViewModel.signIn(
                         email: email,
                         password: password
                     )
+                } label: {
+                    Text("ログイン")
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.blue)
+                        .cornerRadius(10)
+                        .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.blue)
-                .foregroundColor(.white)
-                .cornerRadius(10)
+                .buttonStyle(.plain)
                 
-                Button("新規登録") {
+                Button{
                     isTextFieldFocused = false
                     
                     authViewModel.signUp(
                         email: email,
                         password: password
                     )
+                } label: {
+                    Text("新規登録")
+                        .foregroundColor(.white)
+                        .frame(maxWidth: .infinity)
+                        .padding()
+                        .background(Color.green)
+                        .cornerRadius(10)
+                        .contentShape(Rectangle())
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(Color.green)
-                .foregroundColor(.white)
-                .cornerRadius(10)
+                .buttonStyle(.plain)
                 
                 Spacer()
             }
