@@ -41,65 +41,65 @@ class IdeaViewModel: ObservableObject {
         }
     }
     
-    //読み込み
-    func loadIdeas() {
-        db.collection("users")
-            .document(userId)
-            .collection("ideas")
-            .getDocuments { snapshot, error in
-            if let error = error {
-                print("読み込み失敗: \(error)")
-                return
-            }
-            
-            guard let documents = snapshot?.documents else {
-                return
-            }
-            
-            //Firestore空ならサンプル表示
-            if documents.isEmpty {
-                self.ideas = [
-                    Idea(
-                        title: "サンプルタイトル",
-                        content: "ここにネタを書こう",
-                        tag: "学校"
-                    ),
-                    Idea(
-                        title: "恋愛ネタ",
-                        content: "好きな人との出来事",
-                        tag: "恋愛"
-                    )
-                ]
-                return
-            }
-            
-            self.ideas = documents.compactMap { document in
-                let data = document.data()
-                
-                return Idea(
-                    id: data["id"] as? String ?? "",
-                    title: data["title"] as? String ?? "",
-                    content: data["content"] as? String ?? "",
-                    rating: data["rating"] as? Int ?? 0,
-                    isFavorite: data["isFavorite"] as? Bool ?? false,
-                    tag: data["tag"] as? String ?? ""
-                )
-            }
-        }
-//        if let data = UserDefaults.standard.data(forKey: key),
-//           let decoded = try? JSONDecoder().decode([Idea].self, from: data), !decoded.isEmpty {
-//            ideas = decoded
-//        } else {
-//            ideas = [
-//                Idea(title: "タイトル", content: "内容1", tag: "学校"),
-//                Idea(title: "タイトル2", content: "内容2", tag: "恋愛")
-//            ]
+//    //読み込み fetchIdeas()に移行
+//    func loadIdeas() {
+//        db.collection("users")
+//            .document(userId)
+//            .collection("ideas")
+//            .getDocuments { snapshot, error in
+//            if let error = error {
+//                print("読み込み失敗: \(error)")
+//                return
+//            }
+//            
+//            guard let documents = snapshot?.documents else {
+//                return
+//            }
+//            
+//            //Firestore空ならサンプル表示
+//            if documents.isEmpty {
+//                self.ideas = [
+//                    Idea(
+//                        title: "サンプルタイトル",
+//                        content: "ここにネタを書こう",
+//                        tag: "学校"
+//                    ),
+//                    Idea(
+//                        title: "恋愛ネタ",
+//                        content: "好きな人との出来事",
+//                        tag: "恋愛"
+//                    )
+//                ]
+//                return
+//            }
+//            
+//            self.ideas = documents.compactMap { document in
+//                let data = document.data()
+//                
+//                return Idea(
+//                    id: data["id"] as? String ?? "",
+//                    title: data["title"] as? String ?? "",
+//                    content: data["content"] as? String ?? "",
+//                    rating: data["rating"] as? Int ?? 0,
+//                    isFavorite: data["isFavorite"] as? Bool ?? false,
+//                    tag: data["tag"] as? String ?? ""
+//                )
+//            }
 //        }
-//        if let trashData = UserDefaults.standard.data(forKey: trashKey),
-//           let decodedTrash = try? JSONDecoder().decode([Idea].self, from: trashData) {
-//            trashIdeas = decodedTrash
-//        }
-    }
+////        if let data = UserDefaults.standard.data(forKey: key),
+////           let decoded = try? JSONDecoder().decode([Idea].self, from: data), !decoded.isEmpty {
+////            ideas = decoded
+////        } else {
+////            ideas = [
+////                Idea(title: "タイトル", content: "内容1", tag: "学校"),
+////                Idea(title: "タイトル2", content: "内容2", tag: "恋愛")
+////            ]
+////        }
+////        if let trashData = UserDefaults.standard.data(forKey: trashKey),
+////           let decodedTrash = try? JSONDecoder().decode([Idea].self, from: trashData) {
+////            trashIdeas = decodedTrash
+////        }
+//    }
     
     //保存
     func saveIdeas() {
@@ -125,19 +125,30 @@ class IdeaViewModel: ObservableObject {
             content: content,
             rating: 0,
             isFavorite: false,
-            tag: tag
+            tag: tag,
+            createdAt: Date()
         )
+        ideas.insert(newIdea, at:0)
         
-        docRef.setData([
-            "id": newIdea.id,
+        let data: [String: Any] = [
             "title": newIdea.title,
             "content": newIdea.content,
-            "tag": newIdea.tag,
             "rating": newIdea.rating,
-            "isFavorite": newIdea.isFavorite
-        ]) { error in
+            "isFavorite": newIdea.isFavorite,
+            "tag": newIdea.tag,
+            "createdAt": FieldValue.serverTimestamp()
+        ]
+        
+        docRef.setData(data) { error in
             if let error = error {
                 print("Firestoreへの保存失敗: \(error)")
+                
+                DispatchQueue.main.async {
+                    self.ideas.removeAll { idea in
+                        idea.id == newIdea.id
+                    }
+                }
+                return
             } else {
                 print("Firestoreへの保存成功")
             }
@@ -178,7 +189,7 @@ class IdeaViewModel: ObservableObject {
     func restoreIdea(at offsets: IndexSet) {
         for index in offsets {
             let idea = trashIdeas[index]
-            ideas.append(idea)
+            ideas.insert(idea, at: 0)
             let docRef = db.collection("users")
                 .document(userId)
                 .collection("ideas")
@@ -190,7 +201,8 @@ class IdeaViewModel: ObservableObject {
                 "content": idea.content,
                 "tag": idea.tag,
                 "rating": idea.rating,
-                "isFavorite": idea.isFavorite
+                "isFavorite": idea.isFavorite,
+                "createdAt": idea.createdAt ?? Date()
             ]) { error in
                 if let error = error {
                     print("復元失敗: \(error)")
@@ -219,38 +231,61 @@ class IdeaViewModel: ObservableObject {
         db.collection("users")
             .document(userId)
             .collection("ideas")
+            //作成日時が新しい順に取得
+            .order(by: "createdAt", descending: true)
+        
             .addSnapshotListener { snapshot, error in
-                guard let documents = snapshot?.documents else {
-                print("読み込み失敗")
-                return
-            }
-                if documents.isEmpty {
-                    self.ideas = [
-                        Idea(
-                            title: "サンプルタイトル",
-                            content: "ここにネタを書こう",
-                            tag: "学校"
-                        ),
-                        Idea(
-                            title: "恋愛ネタ",
-                            content: "好きな人との出来事",
-                            tag: "恋愛"
-                        )
-                    ]
+                if let error = error {
+                    print("Firestore読み込み失敗: \(error.localizedDescription)")
                     return
                 }
                 
-                self.ideas = documents.compactMap { document in
+                guard let documents = snapshot?.documents else {
+                    print("Firestoreのデータを取得できませんでした")
+                    return
+                }
+                
+                //Firestoreにネタがない場合
+                if documents.isEmpty {
+                    DispatchQueue.main.async {
+                        self.ideas = [
+                            Idea(
+                                title: "サンプルタイトル",
+                                content: "ここにネタを書こう",
+                                tag: "テストタグ"
+                            ),
+                            Idea(
+                                title: "恋愛ネタ",
+                                content: "好きな人との出来事",
+                                tag: "恋愛"
+                            )
+                        ]
+                    }
+                    return
+                }
+                
+                let fetchedIdeas = documents.compactMap { document -> Idea? in
                     let data = document.data()
                     
+                    //FirestoreのTimestampをSwiftのDateに変換
+                    let createdAt = (
+                        data["createdAt"] as? Timestamp
+                    )?.dateValue()
+                    
                     return Idea(
-                        id: data["id"] as? String ?? "",
+                        //データ内のidではなく、Firestoreの文書IDを使用
+                        id: document.documentID,
                         title: data["title"] as? String ?? "",
                         content: data["content"] as? String ?? "",
                         rating: data["rating"] as? Int ?? 0,
                         isFavorite: data["isFavorite"] as? Bool ?? false,
-                        tag: data["tag"] as? String ?? ""
+                        tag: data["tag"] as? String ?? "",
+                        createdAt: createdAt
                     )
+                }
+                
+                DispatchQueue.main.async {
+                    self.ideas = fetchedIdeas
                 }
             }
     }
@@ -261,7 +296,7 @@ class IdeaViewModel: ObservableObject {
             .document(userId)
             .collection("ideas")
             .document(idea.id)
-            .setData([
+            .updateData([
                 "id": idea.id,
                 "title": idea.title,
                 "content": idea.content,

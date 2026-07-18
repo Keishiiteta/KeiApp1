@@ -14,6 +14,7 @@ struct Idea: Identifiable, Codable {
     var rating: Int = 0
     var isFavorite: Bool = false
     var tag: String
+    var createdAt: Date?
 }
 
 //enum IdeaTag: String, CaseIterable, Codable {

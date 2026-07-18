@@ -15,11 +15,27 @@ struct IdeaListView: View {
     @ObservedObject var viewModel: IdeaViewModel
     @State private var showAddView = false
     @State private var selectedTag = "すべて"
+    @State private var searchText = ""
+    
     
     var uniqueTags: [String] {
         let tags = viewModel.ideas.map { $0.tag }
         
         return ["すべて"] + Array(Set(tags)).sorted()
+    }
+    
+    private func shouldShowIdea(_ idea: Idea) -> Bool {
+        let matchesTag =
+            selectedTag == "すべて" ||
+            idea.tag == selectedTag
+        
+        let matchesSearch =
+            searchText.isEmpty ||
+            idea.title.localizedCaseInsensitiveContains(searchText) ||
+            idea.content.localizedCaseInsensitiveContains(searchText) ||
+            idea.tag.localizedCaseInsensitiveContains(searchText)
+        
+        return matchesTag && matchesSearch
     }
     
     var body: some View {
@@ -73,7 +89,8 @@ struct IdeaListView: View {
 //                    : viewModel.ideas.filter { $0.tag == selectedTag }
                     
                     ForEach($viewModel.ideas) { $idea in
-                            if selectedTag == "すべて" || idea.tag == selectedTag {
+                        //タグと検索条件に一致したネタを表示
+                            if shouldShowIdea(idea) {
                                 NavigationLink(destination: IdeaDetailView( idea: $idea,viewModel: viewModel)) {
                             HStack {
                                 VStack(alignment: .leading) {
@@ -113,6 +130,11 @@ struct IdeaListView: View {
                     .onDelete(perform: viewModel.deleteIdea)
                 }
                 .navigationTitle("ネタ一覧")
+                //検索機能
+                .searchable(
+                    text: $searchText,
+                    prompt: "タイトル・内容・タグを検索"
+                )
                 .toolbar {
                     ToolbarItemGroup(placement: .navigationBarTrailing) {
                         
