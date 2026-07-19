@@ -13,7 +13,7 @@ struct IdeaDetailView: View {
     @State private var showEdit = false
     
     @ObservedObject var viewModel: IdeaViewModel
-
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             HStack {

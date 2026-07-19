@@ -17,13 +17,13 @@ struct KeiApp1App: App {
     init() {
         FirebaseApp.configure()
         
-//        Auth.auth().signInAnonymously { result, error in
-//            if let error = error {
-//                print("ログイン失敗: \(error)")
-//            } else {
-//                print("匿名ログイン成功")
-//            }
-//        }
+        //        Auth.auth().signInAnonymously { result, error in
+        //            if let error = error {
+        //                print("ログイン失敗: \(error)")
+        //            } else {
+        //                print("匿名ログイン成功")
+        //            }
+        //        }
     }
     
     var body: some Scene {

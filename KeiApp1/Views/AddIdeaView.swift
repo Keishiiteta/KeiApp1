@@ -71,12 +71,12 @@ struct AddIdeaView: View {
                         .foregroundColor(content.count > 4500 ? .red: .gray)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                     
-//                    Picker("タグ", selection: $tag) {
-//                        ForEach(IdeaTag.allCases, id: \.self) { tag in
-//                            Text(tag.rawValue)
-//                        }
-//                    }
-//                    .pickerStyle(.segmented)
+                    //                    Picker("タグ", selection: $tag) {
+                    //                        ForEach(IdeaTag.allCases, id: \.self) { tag in
+                    //                            Text(tag.rawValue)
+                    //                        }
+                    //                    }
+                    //                    .pickerStyle(.segmented)
                     TextField("タグを入力", text: $tag)
                         .textFieldStyle(.roundedBorder)
                     

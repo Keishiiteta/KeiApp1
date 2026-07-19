@@ -28,8 +28,8 @@ struct ContentView: View {
                     Text("設定")
                 }
         }
-        }
     }
+}
 
 #Preview {
     ContentView()
