@@ -13,7 +13,6 @@ import Combine
 struct IdeaListView: View {
     
     @ObservedObject var viewModel: IdeaViewModel
-    @State private var showAddView = false
     @State private var selectedTag = "すべて"
     @State private var searchText = ""
     
@@ -43,10 +42,10 @@ struct IdeaListView: View {
         return matchesTag && matchesSearch
     }
     
-    //表示条件に一致するネタの元配列上の番号
-    private var filteredIdeaIndices: [Int] {
-        viewModel.ideas.indices.filter { index in
-            shouldShowIdea(viewModel.ideas[index])
+    //タグと検索条件に一致するネタ
+    private var filteredIdeas: [Idea] {
+        viewModel.ideas.filter { idea in
+            shouldShowIdea(idea)
         }
     }
     
@@ -98,56 +97,59 @@ struct IdeaListView: View {
                 if viewModel.ideas.isEmpty {
                     emptyIdeasView
                     //ネタはあるが、検索・タグに一致しない場合
-                } else if filteredIdeaIndices.isEmpty {
+                } else if filteredIdeas.isEmpty {
                     noSearchResultsView
                     //表示するネタがある場合
                 } else {
                     List {
-                        ForEach(filteredIdeaIndices, id: \.self) { ideaIndex in
-                            let idea = viewModel.ideas[ideaIndex]
-                            
-                            NavigationLink {
-                                IdeaDetailView(
-                                    idea: $viewModel.ideas[ideaIndex],
-                                    viewModel: viewModel
-                                )
-                            } label: {
-                                HStack {
-                                    VStack(alignment: .leading) {
-                                        Text(idea.title)
-                                            .font(.title3)
-                                            .fontWeight(.semibold)
-                                        
-                                        Text(idea.content)
-                                            .font(.subheadline)
-                                            .foregroundColor(.gray)
-                                            .lineLimit(1)
-                                        
-                                        Text(idea.tag)
-                                            .font(.caption)
-                                            .padding(4)
-                                            .background(Color.gray.opacity(0.2)
-                                            )
-                                            .cornerRadius(8)
-                                    }
-                                    .padding(.vertical, 4)
-                                    
-                                    Spacer()
-                                    
-                                    VStack {
-                                        Image(
-                                            systemName: idea.isFavorite ? "heart.fill" : "heart"
-                                        )
-                                        .foregroundColor(idea.isFavorite ? .red : .gray
-                                        )
-                                        
-                                        HStack(spacing: 2) {
-                                            ForEach(1...5, id: \.self) { starIndex in
-                                                Image(
-                                                    systemName: starIndex <= idea.rating ? "star.fill" : "star"
-                                                )
-                                                .foregroundColor(.yellow)
+                        ForEach(filteredIdeas) { idea in
+                            if let ideaIndex = viewModel.ideas.firstIndex(
+                                where: { $0.id == idea.id }
+                            ) {
+                                
+                                NavigationLink {
+                                    IdeaDetailView(
+                                        idea: $viewModel.ideas[ideaIndex],
+                                        viewModel: viewModel
+                                    )
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text(idea.title)
+                                                .font(.title3)
+                                                .fontWeight(.semibold)
+                                            
+                                            Text(idea.content)
+                                                .font(.subheadline)
+                                                .foregroundColor(.gray)
+                                                .lineLimit(1)
+                                            
+                                            Text(idea.tag)
                                                 .font(.caption)
+                                                .padding(4)
+                                                .background(Color.gray.opacity(0.2)
+                                                )
+                                                .cornerRadius(8)
+                                        }
+                                        .padding(.vertical, 4)
+                                        
+                                        Spacer()
+                                        
+                                        VStack {
+                                            Image(
+                                                systemName: idea.isFavorite ? "heart.fill" : "heart"
+                                            )
+                                            .foregroundColor(idea.isFavorite ? .red : .gray
+                                            )
+                                            
+                                            HStack(spacing: 2) {
+                                                ForEach(1...5, id: \.self) { starIndex in
+                                                    Image(
+                                                        systemName: starIndex <= idea.rating ? "star.fill" : "star"
+                                                    )
+                                                    .foregroundColor(.yellow)
+                                                    .font(.caption)
+                                                }
                                             }
                                         }
                                     }
@@ -187,8 +189,7 @@ struct IdeaListView: View {
     //検索中の削除
     private func deleteFilteredIdeas(at offsets: IndexSet) {
         let ideasToDelete = offsets.map { offset in
-            let originalIndex = filteredIdeaIndices[offset]
-            return viewModel.ideas[originalIndex]
+            filteredIdeas[offset]
         }
         
         for idea in ideasToDelete {
